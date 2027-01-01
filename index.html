@@ -202,6 +202,27 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  /* ---------- export overlay ---------- */
+  .export-overlay{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    background:rgba(4,10,20,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding:18px 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .export-overlay[hidden]{display:none}
+  .export-box{
+    width:min(560px,100%);max-height:100%;overflow-y:auto;text-align:center;
+    background:rgba(13,28,47,.92);border:1px solid var(--line);border-radius:28px;
+    padding:24px 20px 20px;box-shadow:var(--shadow);
+  }
+  .export-box h3{margin:0 0 6px;font-size:19px;font-weight:500}
+  .export-hint{margin:0 0 16px;color:var(--muted);font-size:13.5px;line-height:1.6;font-weight:300}
+  .export-box img{
+    display:block;width:100%;max-height:58vh;object-fit:contain;border-radius:16px;
+    -webkit-touch-callout:default;user-select:auto;
+  }
+  .export-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .export-actions .btn{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+
   @media (max-width:860px){
     .layout{grid-template-columns:1fr}
     .stage-col{position:static;order:-1}
@@ -351,9 +372,22 @@
         <button class="btn" id="copyTextBtn" type="button">复制正文</button>
         <button class="btn" id="copyAllBtn" type="button">复制正文 + 链接</button>
       </div>
-      <p class="export-note">导出宽度 1080px，长帖会自动加高，不会裁掉内容。</p>
+      <p class="export-note">导出宽度 1080px，长帖会自动加高。生成后长按图片即可保存到相册。</p>
 
     </section>
+  </div>
+</div>
+
+<div class="export-overlay" id="exportOverlay" hidden role="dialog" aria-modal="true" aria-label="生成的分享图">
+  <div class="export-box">
+    <h3>图片生成好了</h3>
+    <p class="export-hint">手机上长按图片即可保存到相册，也可以点下面的按钮下载或分享。</p>
+    <img id="exportImg" alt="生成的 X 帖子分享卡片图" />
+    <div class="export-actions">
+      <a class="btn primary" id="exportDownload" download="x-share-card.png">下载 / 保存图片</a>
+      <button class="btn" id="exportShare" type="button">分享图片</button>
+      <button class="btn" id="exportClose" type="button">关闭</button>
+    </div>
   </div>
 </div>
 
@@ -560,25 +594,63 @@
       media: media.slice(0, 4)
     };
   }
+  /* Load a remote image in a canvas-safe (CORS-clean) way so the PNG
+     export is never blocked by a tainted canvas. Falls back to an
+     image proxy when the origin sends no CORS headers. */
+  function proxyURL(u){
+    return "https://images.weserv.nl/?url=" + encodeURIComponent(u.replace(/^https?:\/\//, "ssl:"));
+  }
+  function loadCorsImage(url){
+    return new Promise(function(resolve){
+      if(!url){ resolve(null); return; }
+      var triedProxy = false;
+      var img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function(){ resolve(img); };
+      img.onerror = function(){
+        if(!triedProxy && /^https?:\/\//.test(url)){
+          triedProxy = true;
+          img.src = proxyURL(url);
+        }else resolve(null);
+      };
+      img.src = url;
+    });
+  }
   function loadRemoteAvatar(url){
     if(!url) return;
-    var img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = function(){
-      if(state.avatarURL && state.avatarURL.indexOf("blob:") === 0) URL.revokeObjectURL(state.avatarURL);
-      state.avatarURL = url; state.avatarImg = img; render();
-    };
-    img.src = url;
+    if(state.avatarURL && state.avatarURL.indexOf("blob:") === 0) URL.revokeObjectURL(state.avatarURL);
+    state.avatarURL = url; state.avatarImg = null; render();
+    var big = url.replace(/_normal(\.\w+)(\?.*)?$/, "_400x400$1$2");
+    loadCorsImage(big).then(function(img){
+      if(img && state.avatarURL === url){ state.avatarImg = img; }
+    });
   }
   function loadMedia(urls){
     state.media = urls.map(function(u){ return {url: u, img: null}; });
     state.media.forEach(function(m){
-      var img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = function(){ m.img = img; };
-      img.src = m.url;
+      loadCorsImage(m.url).then(function(img){ if(img) m.img = img; });
     });
     render();
+  }
+  /* Before exporting, make sure avatar/media are loaded canvas-safe;
+     never block longer than ~7s — export proceeds without stragglers. */
+  function ensureExportImages(){
+    var tasks = [];
+    if(state.avatarURL && /^https?:\/\//.test(state.avatarURL) && !state.avatarImg){
+      var url = state.avatarURL;
+      var big = url.replace(/_normal(\.\w+)(\?.*)?$/, "_400x400$1$2");
+      tasks.push(loadCorsImage(big).then(function(img){
+        if(img && state.avatarURL === url) state.avatarImg = img;
+      }));
+    }
+    state.media.forEach(function(m){
+      if(!m.img) tasks.push(loadCorsImage(m.url).then(function(img){ if(img) m.img = img; }));
+    });
+    if(!tasks.length) return Promise.resolve();
+    return Promise.race([
+      Promise.all(tasks),
+      new Promise(function(resolve){ setTimeout(resolve, 7000); })
+    ]);
   }
   function applyPost(p){
     if(p.name) els.name.value = p.name;
@@ -741,8 +813,8 @@
     ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
     ctx.closePath();
   }
-  function mediaCells(innerW){
-    var imgs = state.media.filter(function(m){ return m.img; }).map(function(m){ return m.img; });
+  function mediaCells(innerW, noImages){
+    var imgs = noImages ? [] : state.media.filter(function(m){ return m.img; }).map(function(m){ return m.img; });
     if(!imgs.length) return {h:0, cells:[]};
     if(imgs.length === 1){
       var im = imgs[0];
@@ -766,12 +838,7 @@
     ctx.restore();
   }
 
-  function exportPNG(){
-    if(!els.body.value.trim() && !els.name.value.trim()){
-      toast("还没有内容，先粘贴帖子链接识别再下载");
-      els.link.focus();
-      return;
-    }
+  function exportPNG(noImages){
     var W = 1080, pad = 72, cardPad = 56;
     var dark = state.theme === "dark";
     var ink = dark ? "#e7e9ea" : "#0f1419";
@@ -789,7 +856,7 @@
     var lines = wrapLines(measure, bodyText, innerW);
 
     var headH = 104, bodyH = lines.length * lineH;
-    var media = mediaCells(innerW);
+    var media = mediaCells(innerW, noImages);
     var mediaH = media.h ? media.h + 28 : 0;
     var timeH = els.time.value.trim() ? 58 : 0;
     var ms = els.showMetrics.checked ? metricsList() : [];
@@ -828,7 +895,7 @@
     var av = 104;
     ctx.save();
     ctx.beginPath(); ctx.arc(x+av/2, y+av/2, av/2, 0, Math.PI*2); ctx.clip();
-    if(state.avatarImg){
+    if(state.avatarImg && !noImages){
       var iw = state.avatarImg.naturalWidth, ih = state.avatarImg.naturalHeight;
       var scale = Math.max(av/iw, av/ih);
       ctx.drawImage(state.avatarImg, x+(av-iw*scale)/2, y+(av-ih*scale)/2, iw*scale, ih*scale);
@@ -918,17 +985,84 @@
       });
     }
 
-    cv.toBlob(function(blob){
-      if(!blob){ toast("导出失败，换个浏览器试试"); return; }
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "x-share-card.png";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-      toast("图片已下载，去发帖吧");
-    }, "image/png");
+    presentExport(cv);
   }
-  $("downloadBtn").addEventListener("click", exportPNG);
+
+  /* Programmatic blob downloads are silently swallowed by many mobile
+     browsers / in-app WebViews, so always show the finished image:
+     long-press to save, a real download link, and system share. */
+  var lastExportDataUrl = null;
+  function canShareFiles(){
+    try{
+      return !!(navigator.share && navigator.canShare &&
+        navigator.canShare({files:[new File(["x"], "x.png", {type:"image/png"})]}));
+    }catch(e){ return false; }
+  }
+  function presentExport(cv){
+    var dataUrl = cv.toDataURL("image/png"); /* throws if canvas tainted */
+    lastExportDataUrl = dataUrl;
+    $("exportImg").src = dataUrl;
+    var dl = $("exportDownload");
+    dl.href = dataUrl;
+    $("exportShare").style.display = canShareFiles() ? "" : "none";
+    $("exportOverlay").hidden = false;
+    document.body.style.overflow = "hidden";
+    toast("图片生成好了，长按图片或点按钮保存");
+    /* Desktop browsers handle direct downloads fine — do it for them. */
+    if(window.matchMedia && window.matchMedia("(pointer:fine)").matches){
+      setTimeout(function(){ dl.click(); }, 350);
+    }
+  }
+  function closeExport(){
+    $("exportOverlay").hidden = true;
+    document.body.style.overflow = "";
+  }
+  $("exportClose").addEventListener("click", closeExport);
+  $("exportOverlay").addEventListener("click", function(e){
+    if(e.target === this) closeExport();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && !$("exportOverlay").hidden) closeExport();
+  });
+  $("exportShare").addEventListener("click", function(){
+    if(!lastExportDataUrl) return;
+    try{
+      var parts = lastExportDataUrl.split(",");
+      var bin = atob(parts[1]);
+      var bytes = new Uint8Array(bin.length);
+      for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var file = new File([new Blob([bytes], {type:"image/png"})],
+        "x-share-card.png", {type:"image/png"});
+      navigator.share({files:[file], title:"X帖子分享卡片"}).catch(function(){});
+    }catch(e){
+      toast("分享没打开，长按图片保存也一样");
+    }
+  });
+
+  $("downloadBtn").addEventListener("click", function(){
+    if(!els.body.value.trim() && !els.name.value.trim()){
+      toast("还没有内容，先粘贴帖子链接识别再下载");
+      els.link.focus();
+      return;
+    }
+    var btn = $("downloadBtn");
+    if(btn.disabled) return;
+    btn.disabled = true;
+    var oldText = btn.textContent;
+    btn.textContent = "正在生成图片…";
+    ensureExportImages().then(function(){
+      try{
+        exportPNG(false);
+      }catch(e){
+        /* Tainted canvas or similar: redraw without remote images. */
+        try{ exportPNG(true); }
+        catch(e2){ toast("图片生成失败，换个浏览器或稍后再试"); }
+      }
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = oldText;
+    });
+  });
 
   render();
 })();
