@@ -138,23 +138,101 @@
   .row{display:flex;gap:11px}
   .row>*{flex:1;min-width:0}
   .row .grow{flex:2.2}
+  /* ----- button system: gradient-gloss primary, white-glass secondary ----- */
   .btn{
-    position:relative;overflow:hidden;
-    border:1px solid var(--line);border-radius:999px;color:var(--ink);
-    background:rgba(255,255,255,.9);
-    box-shadow:var(--inset),0 6px 18px rgba(23,19,31,.06);
-    padding:13px 22px;font-weight:600;font-size:14px;min-height:52px;white-space:nowrap;
-    transition:transform .18s var(--ease),box-shadow .22s var(--ease),border-color .22s,background .22s;
+    position:relative;overflow:hidden;isolation:isolate;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:1px solid rgba(255,255,255,.95);border-radius:999px;color:var(--ink);
+    background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(250,247,255,.82));
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 0 0 1px rgba(139,92,246,.10),
+      0 8px 22px rgba(139,92,246,.12),
+      0 2px 6px rgba(23,19,31,.05);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    padding:13px 22px;font-weight:650;font-size:14px;min-height:52px;white-space:nowrap;
+    text-decoration:none;-webkit-tap-highlight-color:transparent;user-select:none;
+    transition:transform .16s var(--ease),box-shadow .24s var(--ease),border-color .2s,background .24s,color .2s;
   }
-  .btn:hover{border-color:rgba(139,92,246,.35);transform:translateY(-1px);box-shadow:var(--inset),0 12px 28px rgba(139,92,246,.16)}
-  .btn:active{transform:translateY(1px)}
+  .btn>*{position:relative;z-index:1}
+  .btn .ic{width:18px;height:18px;flex:none;transition:transform .2s var(--ease),color .2s}
+  .btn:hover{
+    transform:translateY(-2px);border-color:rgba(167,139,250,.55);
+    background:linear-gradient(180deg,#ffffff,#f3efff);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 0 0 1px rgba(139,92,246,.16),
+      0 16px 34px rgba(139,92,246,.22),
+      0 4px 10px rgba(23,19,31,.06);
+  }
+  .btn:hover .ic{color:var(--violet);transform:translateY(-1px)}
+  .btn:active{
+    transform:translateY(0) scale(.965);
+    box-shadow:
+      inset 0 2px 8px rgba(139,92,246,.16),
+      inset 0 0 0 1px rgba(139,92,246,.14),
+      0 4px 12px rgba(139,92,246,.14);
+  }
+  .btn:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(167,139,250,.38),0 14px 30px rgba(139,92,246,.22)}
+  .btn.danger-hover:hover{border-color:rgba(236,72,153,.5);background:linear-gradient(180deg,#fff,#fff0f6)}
+  .btn.danger-hover:hover .ic{color:var(--pink)}
+
   .btn.primary{
-    background:#17131f;border-color:#17131f;color:#fff;font-weight:700;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 32px rgba(23,19,31,.30);
+    border-color:rgba(255,255,255,.35);color:#fff;font-weight:750;letter-spacing:.02em;
+    background:linear-gradient(94deg,#db2777 0%,#9333ea 52%,#0284c7 108%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.5),
+      inset 0 -1px 0 rgba(0,0,0,.14),
+      0 16px 36px rgba(147,51,234,.34),
+      0 6px 16px rgba(219,39,119,.22);
+    text-shadow:0 1px 2px rgba(88,28,135,.35);
   }
-  .btn.primary:hover{background:#262033;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 18px 40px rgba(23,19,31,.36)}
-  .btn.big{width:100%;padding:18px;font-size:16.5px;letter-spacing:.01em}
-  .btn[disabled]{opacity:.55;cursor:wait;transform:none}
+  /* gloss sheen across the top half */
+  .btn.primary::before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;
+    background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 46%,transparent 58%);
+  }
+  /* light sweep on hover */
+  .btn.primary::after{
+    content:"";position:absolute;top:-10%;bottom:-10%;left:-70%;width:45%;z-index:0;pointer-events:none;
+    transform:skewX(-22deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+    transition:left .65s var(--ease);
+  }
+  .btn.primary:hover{
+    transform:translateY(-2px);border-color:rgba(255,255,255,.5);
+    background:linear-gradient(94deg,#ec4899 0%,#a855f7 52%,#0ea5e9 108%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      inset 0 -1px 0 rgba(0,0,0,.12),
+      0 22px 46px rgba(147,51,234,.42),
+      0 8px 20px rgba(219,39,119,.26);
+  }
+  .btn.primary:hover::after{left:130%}
+  .btn.primary:hover .ic{color:#fff}
+  .btn.primary:active{
+    transform:translateY(0) scale(.965);
+    box-shadow:
+      inset 0 2px 10px rgba(88,28,135,.35),
+      inset 0 1px 0 rgba(255,255,255,.3),
+      0 8px 20px rgba(147,51,234,.30);
+  }
+  .btn.primary:focus-visible{box-shadow:0 0 0 4px rgba(167,139,250,.45),0 18px 40px rgba(147,51,234,.38)}
+  .btn.big{width:100%;padding:17px 22px;font-size:16.5px}
+  .btn .btn-ic{
+    display:grid;place-items:center;width:32px;height:32px;border-radius:50%;flex:none;
+    background:rgba(255,255,255,.22);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.28);
+  }
+  .btn .btn-ic .ic{width:17px;height:17px}
+  .btn[disabled]{opacity:.6;cursor:wait;transform:none!important;filter:saturate(.55)}
+  .btn[disabled]::after{display:none}
+  .spinner{
+    width:17px;height:17px;flex:none;border-radius:50%;
+    border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
   .msg{font-size:13px;color:var(--muted);margin-top:10px;min-height:18px;line-height:1.6}
   .msg.ok{color:#0d9464}
   .msg.err{color:#e11d63}
@@ -164,17 +242,32 @@
     display:inline-flex;align-items:center;gap:9px;cursor:pointer;min-height:48px;
     background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:999px;
     padding:10px 18px;font-size:14px;font-weight:600;box-shadow:var(--inset),0 4px 14px rgba(23,19,31,.04);
-    transition:border-color .2s,background .2s,box-shadow .2s;
+    transition:border-color .2s,background .2s,box-shadow .2s,transform .16s var(--ease);
   }
+  .checkrow label:hover{transform:translateY(-1px);border-color:rgba(167,139,250,.5);box-shadow:var(--inset),0 10px 24px rgba(139,92,246,.16)}
+  .checkrow label:active{transform:scale(.97)}
   .checkrow label:has(input:checked){
-    border-color:rgba(139,92,246,.55);
-    background:linear-gradient(180deg,#f3efff,#ece5ff);
-    box-shadow:var(--inset),0 8px 22px rgba(139,92,246,.18);
+    border-color:rgba(167,139,250,.65);color:#5b21b6;
+    background:linear-gradient(180deg,#f5f0ff,#eadfff);
+    box-shadow:var(--inset),inset 0 0 0 1px rgba(139,92,246,.14),0 10px 26px rgba(139,92,246,.22);
   }
-  .checkrow input{width:18px;height:18px;accent-color:var(--violet);margin:0}
+  .checkrow input{
+    -webkit-appearance:none;appearance:none;width:21px;height:21px;flex:none;margin:0;cursor:pointer;
+    border-radius:50%;border:2px solid rgba(139,92,246,.4);background:#fff;
+    box-shadow:inset 0 1px 3px rgba(139,92,246,.14);
+    transition:background .2s,border-color .2s,box-shadow .2s,transform .16s var(--ease);
+  }
+  .checkrow input:checked{
+    border-color:transparent;transform:scale(1.06);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat,
+      linear-gradient(135deg,#ec4899,#9333ea 60%,#0284c7);
+    box-shadow:0 6px 16px rgba(147,51,234,.4),inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .checkrow input:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(167,139,250,.38)}
 
   /* background swatches: squircle tiles with gloss */
-  .swatches{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:40px}
+  .swatches{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:46px}
   .sw{
     width:58px;height:58px;border-radius:19px;border:2px solid rgba(255,255,255,.9);padding:0;position:relative;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 26px rgba(139,92,246,.18);
@@ -184,32 +277,96 @@
     content:"";position:absolute;inset:0;border-radius:17px;pointer-events:none;
     background:linear-gradient(160deg,rgba(255,255,255,.38),rgba(255,255,255,.05) 46%,transparent 62%);
   }
-  .sw:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 18px 34px rgba(139,92,246,.26)}
+  .sw:hover{transform:translateY(-4px) scale(1.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.4),0 20px 38px rgba(139,92,246,.30)}
+  .sw:active{transform:translateY(-1px) scale(.96)}
+  .sw:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(167,139,250,.65),0 16px 34px rgba(139,92,246,.3)}
   .sw[aria-pressed=true]{
-    border-color:var(--violet);transform:translateY(-2px);
-    box-shadow:0 0 0 3px rgba(167,139,250,.35),0 16px 34px rgba(139,92,246,.30),inset 0 1px 0 rgba(255,255,255,.55);
+    border-color:#fff;transform:translateY(-3px) scale(1.05);
+    box-shadow:
+      0 0 0 2.5px #fff,
+      0 0 0 5px var(--violet),
+      0 18px 38px rgba(147,51,234,.38),
+      inset 0 1px 0 rgba(255,255,255,.6);
   }
   .sw[aria-pressed=true]::after{
-    content:"✓";position:absolute;top:-9px;right:-9px;width:21px;height:21px;border-radius:50%;
-    display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;
-    background:#17131f;box-shadow:0 5px 14px rgba(23,19,31,.35);
+    content:"✓";position:absolute;top:-11px;right:-11px;width:23px;height:23px;border-radius:50%;z-index:1;
+    display:grid;place-items:center;font-size:12.5px;font-weight:800;color:#fff;
+    border:2px solid #fff;
+    background:linear-gradient(135deg,#ec4899,#9333ea 60%,#0284c7);
+    box-shadow:0 7px 18px rgba(147,51,234,.45),inset 0 1px 0 rgba(255,255,255,.5);
   }
-  .sw span{position:absolute;left:50%;transform:translateX(-50%);bottom:-23px;font-size:11.5px;color:var(--muted);white-space:nowrap;font-weight:600}
-  .sw[aria-pressed=true] span{color:var(--violet)}
-  .sw-wrap{padding-bottom:24px}
+  .sw span{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:-27px;
+    font-size:11.5px;color:var(--muted);white-space:nowrap;font-weight:600;
+    padding:3px 10px;border-radius:999px;transition:background .2s,color .2s,box-shadow .2s;
+  }
+  .sw[aria-pressed=true] span{
+    color:#fff;font-weight:700;
+    background:linear-gradient(94deg,#db2777,#9333ea 60%,#0284c7);
+    box-shadow:0 8px 18px rgba(147,51,234,.35),inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .sw-wrap{padding-bottom:28px}
 
   .seg{
-    display:flex;gap:5px;padding:5px;border-radius:999px;border:1px solid var(--line-soft);
-    background:rgba(23,19,31,.05);box-shadow:inset 0 2px 8px rgba(23,19,31,.05);
+    display:flex;gap:5px;padding:5px;border-radius:999px;border:1px solid rgba(255,255,255,.95);
+    background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(243,240,253,.65));
+    box-shadow:inset 0 2px 8px rgba(139,92,246,.10),inset 0 0 0 1px rgba(139,92,246,.07),0 6px 18px rgba(139,92,246,.08);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   }
-  .seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:11px;font-weight:600;font-size:14px;min-height:48px;color:var(--muted);transition:background .22s,color .22s,box-shadow .22s}
-  .seg button:hover{color:var(--ink)}
+  .seg button{
+    position:relative;overflow:hidden;flex:1;border:0;background:transparent;border-radius:999px;
+    padding:11px;font-weight:600;font-size:14px;min-height:48px;color:var(--muted);
+    -webkit-tap-highlight-color:transparent;
+    transition:background .24s,color .2s,box-shadow .24s,transform .16s var(--ease);
+  }
+  .seg button>*{position:relative;z-index:1}
+  .seg button:hover{color:var(--ink);background:rgba(255,255,255,.85)}
+  .seg button:active{transform:scale(.965)}
+  .seg button:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(167,139,250,.38)}
   .seg button[aria-pressed=true]{
-    background:#17131f;color:#fff;font-weight:700;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 20px rgba(23,19,31,.28);
+    color:#fff;font-weight:750;
+    background:linear-gradient(94deg,#db2777,#9333ea 55%,#0284c7 115%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.5),
+      inset 0 -1px 0 rgba(0,0,0,.12),
+      0 12px 28px rgba(147,51,234,.36),
+      0 4px 12px rgba(219,39,119,.2);
+    text-shadow:0 1px 2px rgba(88,28,135,.35);
+  }
+  .seg button[aria-pressed=true]::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.05) 48%,transparent 60%);
   }
 
-  input[type=range]{width:100%;accent-color:var(--violet);height:38px;margin:0;cursor:pointer}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:38px;margin:0;cursor:pointer;background:transparent;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:8px;border-radius:999px;
+    background:linear-gradient(90deg,#f9a8d4,#c4b5fd 55%,#7dd3fc);
+    box-shadow:inset 0 1px 3px rgba(88,28,135,.18);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;
+    border:2.5px solid #fff;
+    background:linear-gradient(135deg,#ec4899,#9333ea 60%,#0284c7);
+    box-shadow:0 8px 20px rgba(147,51,234,.42),inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .16s var(--ease),box-shadow .2s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.04);box-shadow:0 0 0 7px rgba(167,139,250,.25),0 8px 20px rgba(147,51,234,.42)}
+  input[type=range]::-moz-range-track{
+    height:8px;border-radius:999px;
+    background:linear-gradient(90deg,#f9a8d4,#c4b5fd 55%,#7dd3fc);
+    box-shadow:inset 0 1px 3px rgba(88,28,135,.18);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:21px;height:21px;border-radius:50%;border:2.5px solid #fff;
+    background:linear-gradient(135deg,#ec4899,#9333ea 60%,#0284c7);
+    box-shadow:0 8px 20px rgba(147,51,234,.42);
+  }
+  input[type=range]:focus-visible{outline:none}
+  input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(167,139,250,.4),0 8px 20px rgba(147,51,234,.42)}
   .avatar-row{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
   .avatar-thumb{
     width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;
@@ -349,7 +506,7 @@
   }
   .export-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:16px;flex:none}
   .export-actions .btn{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-  .export-actions .btn.primary{flex:1 1 100%;padding:18px;font-size:16px}
+  .export-actions .btn.primary{flex:1 1 100%;padding:17px 22px;font-size:16.5px}
 
   @media (max-width:860px){
     .layout{grid-template-columns:minmax(0,1fr);gap:22px}
@@ -396,7 +553,7 @@
         <label class="f" for="link">X 帖子链接</label>
         <div class="row">
           <input class="grow" type="text" id="link" placeholder="https://x.com/用户名/status/…" autocomplete="off" />
-          <button class="btn primary" id="parseBtn" type="button">识别帖子</button>
+          <button class="btn primary" id="parseBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.8 4.9 4.9 1.8-4.9 1.8L12 16.9l-1.8-4.9-4.9-1.8 4.9-1.8z"/><path d="M18.6 15.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg><span>识别帖子</span></button>
         </div>
         <div class="msg" id="linkMsg" aria-live="polite"></div>
       </div>
@@ -428,9 +585,9 @@
         <label class="f">头像<small>识别链接时自动带上，也可自己上传</small></label>
         <div class="avatar-row">
           <div class="avatar-thumb" id="avatarThumb">?</div>
-          <button class="btn" id="avatarBtn" type="button">上传头像</button>
+          <button class="btn" id="avatarBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5v-11m0 0L8 8.5m4-4 4 4"/><path d="M4 15.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5"/></svg><span>上传头像</span></button>
           <input type="file" id="avatarFile" accept="image/*" hidden />
-          <button class="btn" id="avatarClear" type="button">移除</button>
+          <button class="btn danger-hover" id="avatarClear" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>移除</span></button>
         </div>
       </div>
 
@@ -460,8 +617,8 @@
       <div class="group">
         <label class="f">卡片颜色</label>
         <div class="seg" id="cardSeg">
-          <button type="button" data-theme="light" aria-pressed="true">浅色卡片</button>
-          <button type="button" data-theme="dark" aria-pressed="false">深色卡片</button>
+          <button type="button" data-theme="light" aria-pressed="true"><span>浅色卡片</span></button>
+          <button type="button" data-theme="dark" aria-pressed="false"><span>深色卡片</span></button>
         </div>
       </div>
 
@@ -471,7 +628,7 @@
       </div>
 
       <div class="group">
-        <button class="btn big" id="clearBtn" type="button">清空重填</button>
+        <button class="btn big danger-hover" id="clearBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.2L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg><span>清空重填</span></button>
       </div>
     </section>
 
@@ -503,11 +660,11 @@
       </div>
 
       <div class="stage-actions">
-        <button class="btn primary big" id="downloadBtn" type="button">保存到相册</button>
+        <button class="btn primary big" id="downloadBtn" type="button"><span class="btn-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5m0 0 4.3-4.3M12 14.5 7.7 10.2"/><path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5"/></svg></span><span>保存到相册</span></button>
       </div>
       <div class="stage-actions">
-        <button class="btn" id="copyTextBtn" type="button">复制正文</button>
-        <button class="btn" id="copyAllBtn" type="button">复制正文 + 链接</button>
+        <button class="btn" id="copyTextBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><span>复制正文</span></button>
+        <button class="btn" id="copyAllBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.5a5 5 0 0 0 7.1.4l2.8-2.8a5 5 0 0 0-7.1-7.1l-1.6 1.6"/><path d="M14 9.5a5 5 0 0 0-7.1-.4L4.1 11.9a5 5 0 0 0 7.1 7.1l1.6-1.6"/></svg><span>复制正文 + 链接</span></button>
       </div>
       <p class="export-note">导出宽度 1080px，长帖会自动加高。点「保存到相册」直接下载 PNG 到手机，下载后在相册或「下载」文件夹里查看，不会弹分享。</p>
 
@@ -522,11 +679,11 @@
     <p class="export-warn" id="exportWarn" hidden>你现在在 App 内置浏览器里打开，直接下载经常被拦截。先看下载有没有开始，没反应就点「保存到相册」；还是不行的话，点右上角「···」选「在浏览器打开」，再重新生成保存。</p>
     <img id="exportImg" alt="生成的 X 帖子分享卡片图" />
     <div class="export-actions">
-      <a class="btn primary" id="exportDownload" download="x-share-card.png">保存到相册</a>
-      <button class="btn" id="exportShare" type="button">分享图片</button>
-      <a class="btn" id="exportOpen" target="_blank" rel="noopener">打开原图</a>
-      <button class="btn" id="exportCopy" type="button">复制图片</button>
-      <button class="btn" id="exportClose" type="button">关闭</button>
+      <a class="btn primary" id="exportDownload" download="x-share-card.png"><span class="btn-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5m0 0 4.3-4.3M12 14.5 7.7 10.2"/><path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5"/></svg></span><span>保存到相册</span></a>
+      <button class="btn" id="exportShare" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-10m0 0L8.2 8.3M12 4.5l3.8 3.8"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5"/></svg><span>分享图片</span></button>
+      <a class="btn" id="exportOpen" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M19 13.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5.5"/></svg><span>打开原图</span></a>
+      <button class="btn" id="exportCopy" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><span>复制图片</span></button>
+      <button class="btn danger-hover" id="exportClose" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>关闭</span></button>
     </div>
   </div>
 </div>
@@ -562,6 +719,7 @@
     {id:"black", label:"纯黑", css:"linear-gradient(155deg,#2b2f36,#0b0d10 60%,#000000)", stops:["#2b2f36","#0b0d10","#000000"]}
   ];
   var state = { bg: BACKGROUNDS[0], theme:"light", avatarImg:null, avatarURL:null, media:[], lastFetchedId:null, fetching:false };
+  var parseBtnHTML = els.parseBtn.innerHTML;
 
   /* swatches */
   var swBox = $("swatches");
@@ -828,7 +986,7 @@
     if(!force && state.lastFetchedId === id) return;
     state.fetching = true;
     els.parseBtn.disabled = true;
-    els.parseBtn.textContent = "识别中…";
+    els.parseBtn.innerHTML = '<span class="spinner"></span><span>识别中…</span>';
     els.linkMsg.className = "msg";
     els.linkMsg.textContent = "正在识别这条帖子…";
     fetchJSON("https://api.fxtwitter.com/status/" + id)
@@ -850,7 +1008,7 @@
       .then(function(){
         state.fetching = false;
         els.parseBtn.disabled = false;
-        els.parseBtn.textContent = "识别帖子";
+        els.parseBtn.innerHTML = parseBtnHTML;
       });
   }
   $("parseBtn").addEventListener("click", function(){ parseLink(true); });
@@ -1270,12 +1428,12 @@
     var btn = $("downloadBtn");
     if(btn.disabled) return;
     btn.disabled = true;
-    var oldText = btn.textContent;
-    btn.textContent = "正在生成图片…";
+    var oldHTML = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner"></span><span>正在生成图片…</span>';
     toast("正在生成图片，稍等一下");
     function finish(){
       btn.disabled = false;
-      btn.textContent = oldText;
+      btn.innerHTML = oldHTML;
     }
     ensureExportImages().then(function(){
       try{
