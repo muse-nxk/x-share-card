@@ -231,6 +231,7 @@
     box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.3);
   }
   .btn .btn-ic .ic{width:16px;height:16px}
+  .btn[hidden]{display:none}
   .btn[disabled]{opacity:.6;cursor:wait;transform:scale(1)!important}
   .btn[disabled]::after{display:none}
   .spinner{
@@ -457,6 +458,31 @@
     .stage-actions .btn{padding-left:12px;padding-right:12px}
     .c-metrics{gap:14px}
   }
+  /* ---------- new features: translate / media / sizes / watermark / history ---------- */
+  .seg.wrap{flex-wrap:wrap}
+  .seg.wrap button{flex:1 1 42%}
+  .btn.small{padding:10px 18px;min-height:46px;font-size:14px}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .btn-row .btn{flex:1 1 140px}
+  .c-media.stack{grid-template-columns:1fr}
+  .c-media.stack img{max-height:520px}
+  .c-media.grid3{grid-template-columns:1fr 1fr 1fr}
+  .c-media.grid3 img{aspect-ratio:1}
+  .c-watermark{margin-top:16px;text-align:right;font-size:13px;opacity:.55;letter-spacing:.02em;word-break:break-all}
+  .card-outer{display:flex;flex-direction:column;justify-content:center}
+  .card-outer .card{width:100%}
+  .history{margin-top:20px;background:var(--grey-bg);border-radius:28px;padding:26px}
+  .history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .history-head h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .history .hint{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 16px}
+  .history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}
+  .history-item{background:#fff;border-radius:18px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+  .history-item img{width:100%;height:128px;object-fit:cover;object-position:top;border-radius:12px;display:block;background:var(--grey-bg)}
+  .history-item .h-meta{font-size:12px;color:var(--muted);line-height:1.5;margin:9px 2px 8px;min-height:36px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .history-item .h-actions{display:flex;gap:7px}
+  .history-item .h-actions .btn{flex:1;padding:7px 8px;min-height:38px;font-size:13px}
+  .history-empty{color:var(--faint);font-size:14px;text-align:center;padding:22px 0 8px}
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *{transition:none!important;animation:none!important}
@@ -472,6 +498,7 @@
     <a class="link" href="#preview">预览</a>
     <a class="link" href="#edit">帖子内容</a>
     <a class="link" href="#style">卡片样式</a>
+    <a class="link" href="#history">历史记录</a>
   </div>
 </nav>
 <div class="wrap" id="top">
@@ -515,6 +542,29 @@
       <div class="group">
         <label class="f" for="body">帖子正文</label>
         <textarea id="body" rows="6" placeholder="粘贴上方链接自动识别，或在这里输入帖子正文…"></textarea>
+        <div class="btn-row">
+          <button class="btn small" id="translateBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2c0 4-2.5 7.5-5.5 9.5M5.5 8.5c1.5 3 4.5 5.5 8 6.5"/><path d="M13 21l4.5-10L22 21M14.8 17h5.4"/></svg><span>翻译成中文</span></button>
+          <button class="btn small danger-hover" id="restoreBodyBtn" type="button" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.2L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg><span>恢复原文</span></button>
+        </div>
+        <div class="msg" id="translateMsg" aria-live="polite"></div>
+      </div>
+
+      <div class="group">
+        <label class="f">配图<small>识别链接时自动带上，也可自己加图拼图</small></label>
+        <div class="btn-row" style="margin-top:0">
+          <button class="btn small" id="mediaBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg><span>添加配图</span></button>
+          <input type="file" id="mediaFile" accept="image/*" multiple hidden />
+          <button class="btn small danger-hover" id="mediaClear" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>清空配图</span></button>
+        </div>
+        <div class="msg" id="mediaMsg" aria-live="polite"></div>
+      </div>
+
+      <div class="group">
+        <label class="f">多图排版</label>
+        <div class="seg" id="mediaSeg">
+          <button type="button" data-layout="grid" aria-pressed="true"><span>网格拼图</span></button>
+          <button type="button" data-layout="stack" aria-pressed="false"><span>竖排长图</span></button>
+        </div>
       </div>
 
       <div class="group row">
@@ -571,6 +621,21 @@
       </div>
 
       <div class="group">
+        <label class="f">导出尺寸</label>
+        <div class="seg wrap" id="sizeSeg">
+          <button type="button" data-size="auto" aria-pressed="true"><span>原图 · 长图</span></button>
+          <button type="button" data-size="square" aria-pressed="false"><span>朋友圈 1:1</span></button>
+          <button type="button" data-size="xhs" aria-pressed="false"><span>小红书 3:4</span></button>
+          <button type="button" data-size="douyin" aria-pressed="false"><span>抖音 9:16</span></button>
+        </div>
+      </div>
+
+      <div class="group">
+        <label class="f" for="watermark">署名 / 水印<small>填了显示在卡片右下角，转发也带你的名字</small></label>
+        <input type="text" id="watermark" placeholder="例如 @你的账号（不填就不显示）" maxlength="40" autocomplete="off" />
+      </div>
+
+      <div class="group">
         <button class="btn big danger-hover" id="clearBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.2L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg><span>清空重填</span></button>
       </div>
     </section>
@@ -579,7 +644,7 @@
     <section class="stage-col" id="preview" aria-label="卡片预览">
       <div class="stage-head">
         <span class="live"><i></i>实时预览</span>
-        <span class="spec">1080px · PNG</span>
+        <span class="spec" id="specText">1080px · 长图 PNG</span>
       </div>
       <div class="stage">
         <div class="card-outer" id="cardOuter">
@@ -598,6 +663,7 @@
             <div class="c-media" id="cMedia"></div>
             <div class="c-time" id="cTime"></div>
             <div class="c-metrics" id="cMetrics"></div>
+            <div class="c-watermark" id="cWatermark"></div>
           </div>
         </div>
       </div>
@@ -609,7 +675,17 @@
         <button class="btn" id="copyTextBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><span>复制正文</span></button>
         <button class="btn" id="copyAllBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.5a5 5 0 0 0 7.1.4l2.8-2.8a5 5 0 0 0-7.1-7.1l-1.6 1.6"/><path d="M14 9.5a5 5 0 0 0-7.1-.4L4.1 11.9a5 5 0 0 0 7.1 7.1l1.6-1.6"/></svg><span>复制正文 + 链接</span></button>
       </div>
-      <p class="export-note">导出宽度 1080px，长帖会自动加高。点「保存到相册」直接下载 PNG 到手机，下载后在相册或「下载」文件夹里查看，不会弹分享。</p>
+      <p class="export-note" id="exportNote">导出宽度 1080px，长帖会自动加高成长图。点「保存到相册」直接下载 PNG 到手机，下载后在相册或「下载」文件夹里查看，不会弹分享。</p>
+
+      <section class="history" id="history" aria-label="历史记录">
+        <div class="history-head">
+          <h3>历史记录</h3>
+          <button class="btn small danger-hover" id="historyClear" type="button"><span>清空</span></button>
+        </div>
+        <p class="hint">生成过的卡片会存在这台设备上，点「再下载」按原样重新生成高清图。</p>
+        <div class="history-grid" id="historyGrid"></div>
+        <div class="history-empty" id="historyEmpty">还没有生成记录，保存一张卡片后会出现在这里。</div>
+      </section>
 
     </section>
   </div>
@@ -646,7 +722,10 @@
     cHandle:$("cHandle"), cBadge:$("cBadge"), cBody:$("cBody"), cTime:$("cTime"),
     cMedia:$("cMedia"), parseBtn:$("parseBtn"),
     cMetrics:$("cMetrics"), avatarThumb:$("avatarThumb"), linkMsg:$("linkMsg"),
-    metricsGroup:$("metricsGroup"), toast:$("toast")
+    metricsGroup:$("metricsGroup"), toast:$("toast"),
+    watermark:$("watermark"), cWatermark:$("cWatermark"),
+    specText:$("specText"), exportNote:$("exportNote"),
+    translateMsg:$("translateMsg"), mediaMsg:$("mediaMsg")
   };
 
   var BACKGROUNDS = [
@@ -661,7 +740,19 @@
     {id:"graphite",label:"石墨", css:"linear-gradient(155deg,#48484a,#1d1d1f)", stops:["#48484a","#1d1d1f"]},
     {id:"black", label:"纯黑", css:"linear-gradient(155deg,#1d1d1f,#000000)", stops:["#1d1d1f","#000000"]}
   ];
-  var state = { bg: BACKGROUNDS[0], theme:"light", avatarImg:null, avatarURL:null, media:[], lastFetchedId:null, fetching:false };
+  var SIZE_PRESETS = {
+    auto:   {label:"原图 · 长图", h:0,    ratio:"",      spec:"1080px · 长图 PNG",
+             note:"导出宽度 1080px，长帖会自动加高成长图。点「保存到相册」直接下载 PNG 到手机，下载后在相册或「下载」文件夹里查看，不会弹分享。"},
+    square: {label:"朋友圈 1:1", h:1080, ratio:"1 / 1",  spec:"1080 × 1080 · PNG",
+             note:"朋友圈 1:1，导出 1080×1080。内容太长时卡片会自动缩小放进画面，长帖建议用「原图 · 长图」。"},
+    xhs:    {label:"小红书 3:4", h:1440, ratio:"3 / 4",  spec:"1080 × 1440 · PNG",
+             note:"小红书 3:4，导出 1080×1440。内容太长时卡片会自动缩小放进画面，长帖建议用「原图 · 长图」。"},
+    douyin: {label:"抖音 9:16",  h:1920, ratio:"9 / 16", spec:"1080 × 1920 · PNG",
+             note:"抖音 9:16，导出 1080×1920。内容太长时卡片会自动缩小放进画面，长帖建议用「原图 · 长图」。"}
+  };
+  var state = { bg: BACKGROUNDS[0], theme:"light", avatarImg:null, avatarURL:null, media:[],
+                lastFetchedId:null, fetching:false, size:"auto", mediaLayout:"grid",
+                originalBody:null, translating:false, suppressHistory:false };
   var parseBtnHTML = els.parseBtn.innerHTML;
 
   /* swatches */
@@ -691,6 +782,27 @@
     });
     render();
   });
+
+  /* generic segmented control wiring */
+  function wireSeg(id, attr, apply){
+    var box = $(id);
+    box.addEventListener("click", function(e){
+      var btn = e.target.closest("button"); if(!btn) return;
+      Array.prototype.forEach.call(box.children, function(c){
+        c.setAttribute("aria-pressed", c === btn ? "true" : "false");
+      });
+      apply(btn.getAttribute(attr));
+      render();
+    });
+    return box;
+  }
+  function setSeg(id, attr, value){
+    Array.prototype.forEach.call($(id).children, function(c){
+      c.setAttribute("aria-pressed", c.getAttribute(attr) === value ? "true" : "false");
+    });
+  }
+  wireSeg("sizeSeg", "data-size", function(v){ state.size = v; });
+  wireSeg("mediaSeg", "data-layout", function(v){ state.mediaLayout = v; state.mediaSig = null; });
 
   function esc(s){
     return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -741,12 +853,23 @@
       els.avatarThumb.textContent = initial;
     }
 
-    var mediaSig = state.media.map(function(m){ return m.url; }).join("|");
+    var wm = els.watermark.value.trim();
+    els.cWatermark.textContent = wm;
+    els.cWatermark.style.display = wm ? "" : "none";
+    var preset = SIZE_PRESETS[state.size];
+    els.cardOuter.style.aspectRatio = preset.ratio || "";
+    els.specText.textContent = preset.spec;
+    els.exportNote.textContent = preset.note;
+
+    var mediaSig = state.mediaLayout + ":" + state.media.map(function(m){ return m.url; }).join("|");
     if(mediaSig !== state.mediaSig){
       state.mediaSig = mediaSig;
       if(state.media.length){
         els.cMedia.style.display = "grid";
-        els.cMedia.className = "c-media " + (state.media.length === 1 ? "single" : "multi");
+        els.cMedia.className = "c-media " + (
+          state.media.length === 1 ? "single" :
+          state.mediaLayout === "stack" ? "stack" :
+          state.media.length > 4 ? "grid3" : "multi");
         els.cMedia.innerHTML = state.media.map(function(m){
           return '<img alt="帖子配图" src="' + esc(m.url) + '">';
         }).join("");
@@ -765,7 +888,7 @@
     els.metricsGroup.style.opacity = els.showMetrics.checked ? "1" : ".45";
   }
 
-  ["link","name","handle","body","time","mReply","mRepost","mLike","mView"].forEach(function(id){
+  ["link","name","handle","body","time","mReply","mRepost","mLike","mView","watermark"].forEach(function(id){
     els[id].addEventListener("input", render);
   });
   [els.verified, els.showMetrics, els.fontSize].forEach(function(el){
@@ -908,8 +1031,12 @@
     els.mRepost.value = formatCount(p.repost);
     els.mLike.value = formatCount(p.like);
     els.mView.value = formatCount(p.view);
+    state.originalBody = null;
+    $("restoreBodyBtn").hidden = true;
+    els.translateMsg.textContent = "";
     loadMedia(p.media || []);
     loadRemoteAvatar(p.avatar);
+    mediaMsgUpdate();
     render();
   }
   function parseLink(force){
@@ -984,6 +1111,129 @@
     $("avatarFile").value = ""; render();
   });
 
+  /* manual media upload (collage) */
+  function mediaMsgUpdate(){
+    els.mediaMsg.className = "msg";
+    els.mediaMsg.textContent = state.media.length
+      ? "现在有 " + state.media.length + " 张配图，" + (state.mediaLayout === "stack" ? "竖排长图" : "网格拼图") + "排版。"
+      : "";
+  }
+  $("mediaBtn").addEventListener("click", function(){ $("mediaFile").click(); });
+  $("mediaFile").addEventListener("change", function(e){
+    var files = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = "";
+    if(!files.length) return;
+    var room = 9 - state.media.length;
+    if(room <= 0){ toast("最多 9 张配图，先清空再加"); return; }
+    files.slice(0, room).forEach(function(f){
+      var url = URL.createObjectURL(f);
+      var item = {url:url, img:null};
+      state.media.push(item);
+      var img = new Image();
+      img.onload = function(){ item.img = img; };
+      img.onerror = function(){
+        state.media = state.media.filter(function(m){ return m !== item; });
+        URL.revokeObjectURL(url); render(); mediaMsgUpdate();
+        toast("有一张图片读不了，已跳过");
+      };
+      img.src = url;
+    });
+    render(); mediaMsgUpdate();
+    toast("配图已加上");
+  });
+  $("mediaClear").addEventListener("click", function(){
+    state.media.forEach(function(m){
+      if(m.url.indexOf("blob:") === 0) URL.revokeObjectURL(m.url);
+    });
+    state.media = []; render(); mediaMsgUpdate();
+  });
+
+  /* one-tap translate body to Chinese (free Google Translate endpoint,
+     MyMemory as fallback; original kept for one-tap restore) */
+  function translateChunk(text){
+    var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=" +
+      encodeURIComponent(text);
+    return fetchJSON(url).then(function(d){
+      var segs = d && d[0];
+      if(!segs || !segs.length) throw new Error("empty");
+      return segs.map(function(s){ return s && s[0] ? s[0] : ""; }).join("");
+    }).catch(function(){
+      return fetchJSON("https://api.mymemory.translated.net/get?langpair=en%7Czh-CN&q=" +
+        encodeURIComponent(text.slice(0, 450))).then(function(d){
+        var t = d && d.responseData && d.responseData.translatedText;
+        if(!t || /MYMEMORY WARNING|INVALID/i.test(t)) throw new Error("quota");
+        return t;
+      });
+    });
+  }
+  function splitChunks(text){
+    var chunks = [];
+    text.split("\n").forEach(function(para){
+      if(!para.trim()){ chunks.push(""); return; }
+      var rest = para;
+      while(rest.length > 1400){
+        var cut = rest.lastIndexOf(". ", 1400);
+        if(cut < 400) cut = 1400;
+        chunks.push(rest.slice(0, cut + 1));
+        rest = rest.slice(cut + 1);
+      }
+      chunks.push(rest);
+    });
+    return chunks;
+  }
+  var translateBtnHTML = $("translateBtn").innerHTML;
+  $("translateBtn").addEventListener("click", function(){
+    var text = els.body.value.trim();
+    if(!text){ toast("还没有正文，先粘贴帖子链接识别"); return; }
+    if(state.translating) return;
+    var cjk = (text.match(/[一-鿿]/g) || []).length;
+    var latin = (text.match(/[A-Za-z]/g) || []).length;
+    if(cjk > 20 && cjk > latin){
+      els.translateMsg.className = "msg";
+      els.translateMsg.textContent = "正文看起来已经是中文了，不用翻译。";
+      return;
+    }
+    state.translating = true;
+    var btn = $("translateBtn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span><span>翻译中…</span>';
+    els.translateMsg.className = "msg";
+    els.translateMsg.textContent = "正在翻译…";
+    var chunks = splitChunks(text);
+    var out = [];
+    var chain = Promise.resolve();
+    chunks.forEach(function(c){
+      chain = chain.then(function(){
+        if(!c.trim()){ out.push(""); return; }
+        return translateChunk(c).then(function(t){ out.push(t); });
+      });
+    });
+    chain.then(function(){
+      state.originalBody = text;
+      els.body.value = out.join("\n");
+      $("restoreBodyBtn").hidden = false;
+      els.translateMsg.className = "msg ok";
+      els.translateMsg.textContent = "已翻译成中文，可以直接改，点「恢复原文」能换回英文。";
+      render();
+    }).catch(function(){
+      els.translateMsg.className = "msg err";
+      els.translateMsg.textContent = "翻译没成功：免费接口可能限流或网络不通。原文没动，可以稍后再点一次，或手动改成中文。";
+    }).then(function(){
+      state.translating = false;
+      btn.disabled = false;
+      btn.innerHTML = translateBtnHTML;
+    });
+  });
+  $("restoreBodyBtn").addEventListener("click", function(){
+    if(state.originalBody == null) return;
+    els.body.value = state.originalBody;
+    state.originalBody = null;
+    $("restoreBodyBtn").hidden = true;
+    els.translateMsg.textContent = "";
+    render();
+    toast("已恢复原文");
+  });
+
   /* clear */
   function resetFetched(){
     state.media = []; state.lastFetchedId = null;
@@ -994,7 +1244,11 @@
   $("clearBtn").addEventListener("click", function(){
     ["link","name","handle","body","time","mReply","mRepost","mLike","mView"].forEach(function(k){ els[k].value = ""; });
     els.verified.checked = false;
+    state.originalBody = null;
+    $("restoreBodyBtn").hidden = true;
+    els.translateMsg.textContent = "";
     resetFetched();
+    mediaMsgUpdate();
     els.linkMsg.textContent = ""; render(); els.link.focus();
   });
 
@@ -1068,11 +1322,24 @@
       h = Math.max(240, Math.min(980, h));
       return {h:h, cells:[{img:im, x:0, y:0, w:innerW, h:h}]};
     }
-    var gap = 12, cw = Math.floor((innerW - gap) / 2), ch = Math.round(cw / 1.39);
+    if(state.mediaLayout === "stack"){
+      /* vertical long-image: every photo full width, natural ratio */
+      var sy = 0, scells = imgs.map(function(im){
+        var h = Math.round(innerW * im.naturalHeight / im.naturalWidth);
+        h = Math.max(240, Math.min(860, h));
+        var cell = {img:im, x:0, y:sy, w:innerW, h:h};
+        sy += h + 14;
+        return cell;
+      });
+      return {h:sy - 14, cells:scells};
+    }
+    var cols = imgs.length > 4 ? 3 : 2;
+    var gap = 12, cw = Math.floor((innerW - gap * (cols - 1)) / cols);
+    var ch = cols === 3 ? cw : Math.round(cw / 1.39);
     var cells = imgs.map(function(im, i){
-      return {img:im, x:(i % 2) * (cw + gap), y:Math.floor(i / 2) * (ch + gap), w:cw, h:ch};
+      return {img:im, x:(i % cols) * (cw + gap), y:Math.floor(i / cols) * (ch + gap), w:cw, h:ch};
     });
-    var rows = Math.ceil(imgs.length / 2);
+    var rows = Math.ceil(imgs.length / cols);
     return {h:rows * ch + (rows - 1) * gap, cells:cells};
   }
   function drawCover(ctx, img, x, y, w, h, r){
@@ -1084,7 +1351,20 @@
     ctx.restore();
   }
 
-  function exportPNG(noImages, done){
+  function paintBg(ctx, W, H){
+    var grad = ctx.createLinearGradient(0,0,W*0.35,H);
+    state.bg.stops.forEach(function(c, i){
+      grad.addColorStop(state.bg.stops.length > 1 ? i / (state.bg.stops.length - 1) : 0, c);
+    });
+    ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+    if(state.bg.id === "pearl" || state.bg.id === "white" || state.bg.id === "starlight"){
+      var glow = ctx.createRadialGradient(W/2, 0, 40, W/2, 0, W*0.75);
+      glow.addColorStop(0, "rgba(255,255,255,.65)");
+      glow.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = glow; ctx.fillRect(0,0,W,H);
+    }
+  }
+  function buildCanvas(noImages, transparentBg){
     var W = 1080, pad = 72, cardPad = 56;
     var dark = state.theme === "dark";
     var ink = dark ? "#e7e9ea" : "#0f1419";
@@ -1107,24 +1387,16 @@
     var timeH = els.time.value.trim() ? 58 : 0;
     var ms = els.showMetrics.checked ? metricsList() : [];
     var metricsH = ms.length ? 84 : 0;
-    var cardH = cardPad*2 + headH + 34 + bodyH + mediaH + timeH + metricsH;
+    var wm = els.watermark.value.trim();
+    var wmH = wm ? 66 : 0;
+    var cardH = cardPad*2 + headH + 34 + bodyH + mediaH + timeH + metricsH + wmH;
     var H = cardH + pad*2;
 
     var cv = document.createElement("canvas");
     cv.width = W; cv.height = H;
     var ctx = cv.getContext("2d");
 
-    var grad = ctx.createLinearGradient(0,0,W*0.35,H);
-    state.bg.stops.forEach(function(c, i){
-      grad.addColorStop(state.bg.stops.length > 1 ? i / (state.bg.stops.length - 1) : 0, c);
-    });
-    ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
-    if(state.bg.id === "pearl" || state.bg.id === "white" || state.bg.id === "starlight"){
-      var glow = ctx.createRadialGradient(W/2, 0, 40, W/2, 0, W*0.75);
-      glow.addColorStop(0, "rgba(255,255,255,.65)");
-      glow.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = glow; ctx.fillRect(0,0,W,H);
-    }
+    if(!transparentBg) paintBg(ctx, W, H);
 
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,.32)"; ctx.shadowBlur = 48; ctx.shadowOffsetY = 18;
@@ -1230,9 +1502,178 @@
         mx += ctx.measureText(m.val).width + 44;
       });
     }
+    if(wm){
+      cy += 58;
+      ctx.fillStyle = sub; ctx.font = "30px " + FONT;
+      ctx.textAlign = "right";
+      ctx.fillText(wm, x + innerW, cy);
+      ctx.textAlign = "left";
+    }
 
-    presentExport(cv, done);
+    return cv;
   }
+
+  /* Size presets: render the card at natural (long-image) height on a
+     transparent canvas, then centre it on the preset frame, scaling
+     down only when the post is too tall for the frame. */
+  function exportPNG(noImages, done){
+    var preset = SIZE_PRESETS[state.size];
+    if(!preset.h){
+      var cv = buildCanvas(noImages, false);
+      pendingHistory = {cv:cv, snapshot:snapshot()};
+      presentExport(cv, done);
+      return;
+    }
+    var card = buildCanvas(noImages, true);
+    var W = 1080, H = preset.h;
+    var out = document.createElement("canvas");
+    out.width = W; out.height = H;
+    var ctx = out.getContext("2d");
+    paintBg(ctx, W, H);
+    var scale = Math.min(1, H / card.height);
+    var dw = Math.round(card.width * scale), dh = Math.round(card.height * scale);
+    ctx.drawImage(card, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
+    if(scale < 0.55){
+      setTimeout(function(){
+        toast("这条帖子很长，已缩小放进" + preset.label + "；想看清建议用「原图 · 长图」");
+      }, 600);
+    }
+    pendingHistory = {cv:out, snapshot:snapshot()};
+    presentExport(out, done);
+  }
+
+  /* ---------- history (this device only) ----------
+     Stores a thumbnail plus the full card settings, so 再下载
+     regenerates the same card at full 1080px quality instead of
+     re-downloading a compressed copy. Uploaded blob: images cannot
+     persist, so only remote image URLs are kept. */
+  var HISTORY_KEY = "x-share-card-history-v1";
+  var pendingHistory = null;
+  function snapshot(){
+    return {
+      link:els.link.value, name:els.name.value, handle:els.handle.value,
+      body:els.body.value, time:els.time.value,
+      verified:els.verified.checked, showMetrics:els.showMetrics.checked,
+      mReply:els.mReply.value, mRepost:els.mRepost.value,
+      mLike:els.mLike.value, mView:els.mView.value,
+      bgId:state.bg.id, theme:state.theme, size:state.size,
+      mediaLayout:state.mediaLayout, fontSize:els.fontSize.value,
+      watermark:els.watermark.value,
+      avatarURL:(state.avatarURL && /^https?:\/\//.test(state.avatarURL)) ? state.avatarURL : "",
+      mediaURLs:state.media.map(function(m){ return m.url; })
+        .filter(function(u){ return /^https?:\/\//.test(u); })
+    };
+  }
+  function readHistory(){
+    try{
+      var raw = localStorage.getItem(HISTORY_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function writeHistory(arr){
+    while(arr.length){
+      try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); return true; }
+      catch(e){ arr.pop(); }
+    }
+    try{ localStorage.removeItem(HISTORY_KEY); }catch(e){}
+    return false;
+  }
+  function addHistory(cv, snap){
+    if(state.suppressHistory){ state.suppressHistory = false; return; }
+    var thumb = "";
+    try{
+      var t = document.createElement("canvas");
+      var tw = 270, th = Math.max(60, Math.round(cv.height * tw / cv.width));
+      t.width = tw; t.height = Math.min(th, 480);
+      var tctx = t.getContext("2d");
+      tctx.fillStyle = "#f5f5f7"; tctx.fillRect(0,0,t.width,t.height);
+      tctx.drawImage(cv, 0, 0, tw, th);
+      thumb = t.toDataURL("image/jpeg", 0.82);
+    }catch(e){ thumb = ""; }
+    var arr = readHistory();
+    arr.unshift({
+      id:Date.now() + "-" + Math.floor(Math.random() * 1e6),
+      ts:Date.now(), thumb:thumb, snap:snap
+    });
+    writeHistory(arr.slice(0, 12));
+    renderHistory();
+  }
+  function renderHistory(){
+    var arr = readHistory();
+    var grid = $("historyGrid");
+    $("historyEmpty").style.display = arr.length ? "none" : "";
+    $("historyClear").style.display = arr.length ? "" : "none";
+    grid.innerHTML = arr.map(function(item){
+      var s = item.snap || {};
+      var d = new Date(item.ts);
+      var when = (d.getMonth() + 1) + "月" + d.getDate() + "日 " +
+        ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+      var title = (s.name || "作者") + (s.handle ? " @" + s.handle.replace(/^@/,"") : "");
+      var preset = SIZE_PRESETS[s.size] || SIZE_PRESETS.auto;
+      return '<div class="history-item" data-id="' + esc(item.id) + '">' +
+        (item.thumb ? '<img alt="历史卡片预览" src="' + item.thumb + '">' : "") +
+        '<div class="h-meta">' + esc(title) + "<br>" + esc(when + " · " + preset.label) + "</div>" +
+        '<div class="h-actions">' +
+          '<button class="btn" type="button" data-act="again"><span>再下载</span></button>' +
+          '<button class="btn danger-hover" type="button" data-act="del"><span>删除</span></button>' +
+        "</div></div>";
+    }).join("");
+  }
+  function applySnapshot(s){
+    els.link.value = s.link || ""; els.name.value = s.name || "";
+    els.handle.value = s.handle || ""; els.body.value = s.body || "";
+    els.time.value = s.time || "";
+    els.verified.checked = !!s.verified;
+    els.showMetrics.checked = s.showMetrics !== false;
+    els.mReply.value = s.mReply || ""; els.mRepost.value = s.mRepost || "";
+    els.mLike.value = s.mLike || ""; els.mView.value = s.mView || "";
+    els.fontSize.value = s.fontSize || 20;
+    els.watermark.value = s.watermark || "";
+    var bg = BACKGROUNDS.filter(function(b){ return b.id === s.bgId; })[0];
+    if(bg){
+      state.bg = bg;
+      Array.prototype.forEach.call(swBox.children, function(c, i){
+        c.setAttribute("aria-pressed", BACKGROUNDS[i] === bg ? "true" : "false");
+      });
+    }
+    state.theme = s.theme === "dark" ? "dark" : "light";
+    setSeg("cardSeg", "data-theme", state.theme);
+    state.size = SIZE_PRESETS[s.size] ? s.size : "auto";
+    setSeg("sizeSeg", "data-size", state.size);
+    state.mediaLayout = s.mediaLayout === "stack" ? "stack" : "grid";
+    setSeg("mediaSeg", "data-layout", state.mediaLayout);
+    state.originalBody = null;
+    $("restoreBodyBtn").hidden = true;
+    loadMedia(s.mediaURLs || []);
+    if(s.avatarURL) loadRemoteAvatar(s.avatarURL);
+    else { state.avatarURL = null; state.avatarImg = null; }
+    mediaMsgUpdate();
+    render();
+  }
+  $("historyGrid").addEventListener("click", function(e){
+    var btn = e.target.closest("button"); if(!btn) return;
+    var itemEl = e.target.closest(".history-item"); if(!itemEl) return;
+    var id = itemEl.getAttribute("data-id");
+    var arr = readHistory();
+    var item = arr.filter(function(x){ return x.id === id; })[0];
+    if(btn.getAttribute("data-act") === "del"){
+      writeHistory(arr.filter(function(x){ return x.id !== id; }));
+      renderHistory();
+      toast("已删除这条历史记录");
+      return;
+    }
+    if(!item || !item.snap) return;
+    applySnapshot(item.snap);
+    state.suppressHistory = true;
+    toast("已恢复这张卡片，正在重新生成");
+    setTimeout(function(){ $("downloadBtn").click(); }, 60);
+  });
+  $("historyClear").addEventListener("click", function(){
+    writeHistory([]);
+    renderHistory();
+    toast("历史记录已清空");
+  });
 
   /* Saving, download-first (user asked for album, not a share sheet):
      1) a[download] on a Blob object URL, triggered automatically as
@@ -1274,6 +1715,10 @@
     $("exportHint").textContent = "已开始下载 PNG，下载后在相册或「下载」文件夹里查看。没下载成功就再点「保存到相册」，或打开原图长按保存；想发给别人再点「分享图片」。";
     $("exportOverlay").hidden = false;
     document.body.style.overflow = "hidden";
+    if(pendingHistory){
+      addHistory(pendingHistory.cv, pendingHistory.snapshot);
+      pendingHistory = null;
+    }
     /* Save first: trigger the PNG download directly, no share sheet.
        The overlay remains as backup if a browser / in-app WebView
        blocks the automatic download. */
@@ -1409,6 +1854,7 @@
   });
 
   render();
+  renderHistory();
 })();
 </script>
 </body>
