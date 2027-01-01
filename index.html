@@ -389,11 +389,11 @@
   <header class="intro">
     <span class="pill"><i></i>X POST&nbsp;→&nbsp;IMAGE</span>
     <h1>粘贴一条链接，<br /><span class="grey">帖子自动</span>变成<span class="warm">分享图</span></h1>
-    <p>不用截图、不用裁剪。作者、头像、正文、配图和数据自动识别，选个背景，一键导出高清 PNG，转发到微信、抖音、小红书都清楚。</p>
+    <p>不用截图、不用裁剪。作者、头像、正文、配图和数据自动识别，选个背景，一键保存高清 PNG 到相册，转发到微信、抖音、小红书都清楚。</p>
     <div class="steps">
       <span><b>1</b>粘贴帖子链接</span>
       <span><b>2</b>选背景样式</span>
-      <span><b>3</b>下载图片</span>
+      <span><b>3</b>保存到相册</span>
     </div>
   </header>
 
@@ -515,13 +515,13 @@
       </div>
 
       <div class="stage-actions">
-        <button class="btn primary big" id="downloadBtn" type="button">生成并保存图片</button>
+        <button class="btn primary big" id="downloadBtn" type="button">保存到相册</button>
       </div>
       <div class="stage-actions">
         <button class="btn" id="copyTextBtn" type="button">复制正文</button>
         <button class="btn" id="copyAllBtn" type="button">复制正文 + 链接</button>
       </div>
-      <p class="export-note">导出宽度 1080px，长帖会自动加高。点上面按钮生成图片，再选保存到相册、下载或打开原图。</p>
+      <p class="export-note">导出宽度 1080px，长帖会自动加高。点「保存到相册」直接下载 PNG 到手机，下载后在相册或「下载」文件夹里查看，不会弹分享。</p>
 
     </section>
   </div>
@@ -529,13 +529,13 @@
 
 <div class="export-overlay" id="exportOverlay" hidden role="dialog" aria-modal="true" aria-label="生成的分享图">
   <div class="export-box">
-    <h3>图片生成好了</h3>
-    <p class="export-hint" id="exportHint">点「保存到相册」在系统菜单里选保存；也可以下载 PNG，或打开原图后长按保存。</p>
-    <p class="export-warn" id="exportWarn" hidden>你现在在 App 内置浏览器里打开，保存图片经常被拦截。先试下面的按钮；没反应的话，点右上角「···」选「在浏览器打开」，再重新生成保存。</p>
+    <h3>正在保存到相册</h3>
+    <p class="export-hint" id="exportHint">已开始下载 PNG，下载后在相册或「下载」文件夹里查看。没下载成功就再点「保存到相册」，或打开原图长按保存；想发给别人再点「分享图片」。</p>
+    <p class="export-warn" id="exportWarn" hidden>你现在在 App 内置浏览器里打开，直接下载经常被拦截。先看下载有没有开始，没反应就点「保存到相册」；还是不行的话，点右上角「···」选「在浏览器打开」，再重新生成保存。</p>
     <img id="exportImg" alt="生成的 X 帖子分享卡片图" />
     <div class="export-actions">
-      <button class="btn primary" id="exportShare" type="button">保存到相册 / 分享图片</button>
-      <a class="btn" id="exportDownload" download="x-share-card.png">下载 PNG</a>
+      <a class="btn primary" id="exportDownload" download="x-share-card.png">保存到相册</a>
+      <button class="btn" id="exportShare" type="button">分享图片</button>
       <a class="btn" id="exportOpen" target="_blank" rel="noopener">打开原图</a>
       <button class="btn" id="exportCopy" type="button">复制图片</button>
       <button class="btn" id="exportClose" type="button">关闭</button>
@@ -851,7 +851,7 @@
         state.lastFetchedId = id;
         applyPost(p);
         els.linkMsg.className = "msg ok";
-        els.linkMsg.textContent = "已识别 @" + (p.handle || m[1]) + " 的帖子，头像、正文、配图和数据都填好了，选个背景就能下载。";
+        els.linkMsg.textContent = "已识别 @" + (p.handle || m[1]) + " 的帖子，头像、正文、配图和数据都填好了，选个背景就能保存到相册。";
       })
       .catch(function(){
         if(m[1]){ els.handle.value = m[1]; render(); }
@@ -1146,15 +1146,16 @@
     presentExport(cv, done);
   }
 
-  /* Saving on Android, in order of reliability:
-     1) navigator.share with a pre-made File (system sheet -> save to
-        gallery). Must be called synchronously from the tap, so the
-        File is prepared at generation time, not in the handler.
-     2) A real <img> + "open original" link, both pointing at a Blob
-        object URL (data: URLs are silently refused by many Android
-        browsers and in-app WebViews — that was the old failure).
-     3) a[download] on the same Blob URL.
-     Every path reports success or the exact failure; nothing is silent. */
+  /* Saving, download-first (user asked for album, not a share sheet):
+     1) a[download] on a Blob object URL, triggered automatically as
+        soon as the PNG is generated — the file lands in Downloads /
+        the gallery. Blob URLs, not data: URLs (many Android browsers
+        and in-app WebViews silently refuse data: downloads).
+     2) The overlay stays open as backup: tap 保存到相册 to retry the
+        download, 打开原图 to long-press-save, 复制图片 to paste.
+     3) 分享图片 (navigator.share with a pre-made File) is a separate
+        secondary button, only when the user explicitly wants to share.
+     Every path reports what happened; nothing is silent. */
   var lastExport = null; /* {blob, file, url} */
   var shareSupported = null;
   function canShareFiles(){
@@ -1182,16 +1183,13 @@
     $("exportCopy").style.display =
       (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) ? "" : "none";
     $("exportWarn").hidden = !inAppBrowser();
-    $("exportHint").textContent = canShare
-      ? "点「保存到相册」在系统菜单里选保存；也可以下载 PNG，或打开原图后长按保存。"
-      : "点「下载 PNG」保存到手机；没反应的话点「打开原图」，在新页面长按图片保存。";
+    $("exportHint").textContent = "已开始下载 PNG，下载后在相册或「下载」文件夹里查看。没下载成功就再点「保存到相册」，或打开原图长按保存；想发给别人再点「分享图片」。";
     $("exportOverlay").hidden = false;
     document.body.style.overflow = "hidden";
-    toast("图片生成好了，选一种方式保存");
-    /* Desktop browsers handle direct downloads fine — do it for them. */
-    if(window.matchMedia && window.matchMedia("(pointer:fine)").matches){
-      setTimeout(function(){ $("exportDownload").click(); }, 350);
-    }
+    /* Save first: trigger the PNG download directly, no share sheet.
+       The overlay remains as backup if a browser / in-app WebView
+       blocks the automatic download. */
+    setTimeout(function(){ $("exportDownload").click(); }, 200);
   }
   function presentExport(cv, done){
     function fail(msg){ toast(msg); if(done) done(false); }
@@ -1238,25 +1236,23 @@
     try{
       p = navigator.share({files:[lastExport.file], title:"X帖子分享卡片"});
     }catch(e){
-      toast("系统分享打不开，改用下面的下载 PNG");
-      $("exportDownload").click();
+      toast("分享打不开，点「保存到相册」直接下载");
       return;
     }
     if(p && p.then){
       p.then(function(){
-        toast("已保存/分享，去相册里看看");
+        toast("已分享");
       }, function(e){
         if(e && e.name === "AbortError"){
-          toast("已取消，还可以点下载 PNG 保存");
+          toast("已取消分享；要保存点「保存到相册」");
         }else{
-          toast("系统分享没打开，已改成下载 PNG");
-          $("exportDownload").click();
+          toast("分享没打开，点「保存到相册」直接下载");
         }
       });
     }
   });
   $("exportDownload").addEventListener("click", function(){
-    toast("正在下载，去通知栏或相册查看；没反应就点「打开原图」长按保存");
+    toast("正在下载 PNG，下载后在相册或「下载」文件夹查看");
   });
   $("exportOpen").addEventListener("click", function(){
     toast("原图已打开，长按图片选保存");
@@ -1268,10 +1264,10 @@
       navigator.clipboard.write([item]).then(function(){
         toast("图片已复制，去微信粘贴发送");
       }, function(){
-        toast("复制图片失败，改用下载 PNG");
+        toast("复制图片失败，改用「保存到相册」");
       });
     }catch(e){
-      toast("这个浏览器不能复制图片，改用下载 PNG");
+      toast("这个浏览器不能复制图片，改用「保存到相册」");
     }
   });
 
