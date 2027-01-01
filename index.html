@@ -503,8 +503,8 @@
 
     var initial = rawName ? rawName.charAt(0).toUpperCase() : "?";
     if(state.avatarURL){
-      els.cAvatar.innerHTML = '<img alt="" src="' + state.avatarURL + '">';
-      els.avatarThumb.innerHTML = '<img alt="" src="' + state.avatarURL + '">';
+      els.cAvatar.innerHTML = '<img alt="" src="' + esc(state.avatarURL) + '">';
+      els.avatarThumb.innerHTML = '<img alt="" src="' + esc(state.avatarURL) + '">';
     }else{
       els.cAvatar.textContent = initial;
       els.avatarThumb.textContent = initial;
@@ -803,7 +803,7 @@
   function wrapLines(ctx, text, maxWidth){
     var lines = [];
     text.split("\n").forEach(function(para){
-      if(!para){ lines.push(""); return; }
+      if(!para){ lines.push([]); return; }
       var tokens = para.match(/#[^\s#]+|@[A-Za-z0-9_]+|\s+|./gu) || [];
       var line = [], lineW = 0;
       tokens.forEach(function(tok){
@@ -959,7 +959,7 @@
     ctx.font = bodySize + "px " + FONT;
     lines.forEach(function(line, i){
       var lx = x, ly = byy + i*lineH + bodySize;
-      line.forEach(function(tok){
+      (Array.isArray(line) ? line : []).forEach(function(tok){
         ctx.fillStyle = (/^#/.test(tok) || /^@[A-Za-z0-9_]+$/.test(tok)) ? "#1d9bf0" : ink;
         ctx.fillText(tok, lx, ly);
         lx += ctx.measureText(tok).width;
@@ -992,7 +992,9 @@
         ctx.fillStyle = m.icon === "like" ? "#f91880" : sub;
         var g = glyphs[m.icon] + " ";
         ctx.fillText(g, mx, cy);
-        mx += ctx.measureText(g).width;
+        /* Some Android fonts measure emoji narrower than they draw,
+           which would hide the number under the glyph. */
+        mx += Math.max(ctx.measureText(g).width, 44);
         ctx.fillStyle = ink;
         ctx.fillText(m.val, mx, cy);
         mx += ctx.measureText(m.val).width + 44;
@@ -1154,7 +1156,7 @@
         /* Tainted canvas or similar: redraw without remote images. */
         try{ exportPNG(true, finish); }
         catch(e2){
-          toast("图片生成失败：" + (e2 && e2.message ? e2.message : "未知错误") + "，换个浏览器再试");
+          toast("图片生成失败，请再点一次生成");
           finish();
         }
       }
